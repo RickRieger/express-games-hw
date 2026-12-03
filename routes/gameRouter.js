@@ -63,26 +63,27 @@ router.get("/get-game-by-name/:name", function (req, res) {
   }
 });
 
+// Blank means missing, not text, or only spaces
+function isBlank(value) {
+  return typeof value !== "string" || value.trim() === "";
+}
+
 router.post("/create-new-game", function (req, res) {
+  if (isBlank(req.body.game) || isBlank(req.body.description)) {
+    // return: stop here, so the blank game isn't added anyway
+    return res.status(400).json({ message: "cannot leave text area blank" });
+  }
+  // some() stops at the first match, so only one response is ever sent
+  if (games.some((game) => game.game === req.body.game)) {
+    return res.json({ message: "Game already exists, cannot add game" });
+  }
   let newGame = {
     id: uuidv4(),
     game: req.body.game,
-    description:req.body.description
+    description: req.body.description,
   };
-  if(newGame.game === '' || newGame.description === ''|| newGame.game === undefined || newGame.description === undefined){
-    res.json({ message: "cannot leave text area blank"});
-  }
-  let isTrue = true;
-  games.forEach((game)=>{ 
-    if (newGame.game === game.game){
-      res.json({ message: "Game already exists, cannot add game"});
-      isTrue = false;
-    }
-  });
-  if(isTrue){
-    games.push(newGame);
-    res.json({ games });
-   }
+  games.push(newGame);
+  res.json({ games });
 });
 
 router.put("/update-game/:id", function (req, res) {
