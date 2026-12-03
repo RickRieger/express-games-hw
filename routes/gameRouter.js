@@ -97,14 +97,21 @@ router.put("/update-game/:id", function (req, res) {
     }
   });
 
-  if(!canUpdate){
-    res.json({ message: "game not found, cannot update"});
+  if (!canUpdate) {
+    // return: stop here, there's no game to change
+    return res.status(404).json({ message: "game not found, cannot update" });
   }
-  if (req.body.game !== undefined && req.body.game !== "" ) {
-    foundGame.game = req.body.game;
-  } 
-  if (req.body.description !== undefined && req.body.description !== ""){
-    foundGame.description = req.body.description;
+  // Only non-blank values are used, so a field can't be emptied
+  const newName = isBlank(req.body.game) ? undefined : req.body.game;
+  const newDescription = isBlank(req.body.description) ? undefined : req.body.description;
+  if (newName === undefined && newDescription === undefined) {
+    return res.status(400).json({ message: "Send a game and/or a description to update" });
+  }
+  if (newName !== undefined) {
+    foundGame.game = newName;
+  }
+  if (newDescription !== undefined) {
+    foundGame.description = newDescription;
   }
   res.json({ games });
 });
