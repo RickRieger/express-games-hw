@@ -11,7 +11,7 @@ app.use(express.json());
 
 // if anyone goes here, take them to indexRouter
 app.use("/", indexRouter);
-// if anyone goes here, take them to teamRouter
+// if anyone goes here, take them to gameRouter
 app.use("/api/game", gameRouter);
 
 // Anything the routers didn't answer
