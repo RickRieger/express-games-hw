@@ -107,6 +107,10 @@ router.put("/update-game/:id", function (req, res) {
   if (newName === undefined && newDescription === undefined) {
     return res.status(400).json({ message: "Send a game and/or a description to update" });
   }
+  // Same rule as creating a game: no two games with the same name
+  if (newName !== undefined && games.some((game) => game !== foundGame && game.game === newName)) {
+    return res.json({ message: "Game already exists, cannot update" });
+  }
   if (newName !== undefined) {
     foundGame.game = newName;
   }
