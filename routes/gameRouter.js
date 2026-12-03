@@ -46,7 +46,7 @@ router.get("/get-game-by-name/:name", function (req, res) {
     }
   });
   if (!foundGame) {
-    res.json({ message: "The game does not exist, please check name" });
+    res.status(404).json({ message: "The game does not exist, please check name" });
   } else {
     res.json({ foundGame });
   }
@@ -112,7 +112,7 @@ router.put("/update-game/:id", function (req, res) {
 router.delete("/delete-game/:id", function (req, res) {
   let isFound = games.findIndex((game) => game.id === req.params.id);
   if (isFound === -1) {
-    res.json({ message: "game not found, cannot delete" });
+    res.status(404).json({ message: "game not found, cannot delete" });
   } else {
     games.splice(isFound, 1);
     res.json({ games });
