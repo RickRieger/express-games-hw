@@ -34,17 +34,6 @@ router.get("/get-game-by-id/:id", function (req, res) {
   }
 });
 
-router.get("/get-todos-by-done/:boolean", function (req, res) {
-  const boolean = req.params.boolean;
-  let newDoneArray = [];
-  todos.forEach(function (element) {
-    if (element.done === boolean) {
-      newDoneArray.push(element);
-    }
-  });
-  res.json(newDoneArray);
-});
-
 // extra credit!!!!
 router.get("/get-game-by-name/:name", function (req, res) {
   console.log(req.params.name)
