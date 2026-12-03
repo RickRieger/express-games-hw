@@ -1,25 +1,28 @@
 {
   "name": "express-games-hw",
   "version": "1.0.0",
-  "description": "ONLY .gitignore node_modules\\*\\*\\*",
+  "description": "A small Express JSON API for games, with all four CRUD routes",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RickRieger/express-games-hw.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Rick Rieger",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/RickRieger/express-games-hw/issues"
   },
   "homepage": "https://github.com/RickRieger/express-games-hw#readme",
   "dependencies": {
-    "express": "^4.17.1",
-    "morgan": "^1.10.0",
-    "uuid": "^8.3.2"
-  }
+    "express": "^4.22.3",
+    "morgan": "^1.12.1",
+    "uuid": "^11.1.1"
+  },
+  "private": true
 }

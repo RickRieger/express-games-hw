@@ -1,121 +1,99 @@
+// The CRUD routes under /api/game. The games live in this array (in
+// memory), so changes last until the server restarts.
 const express = require("express");
 const router = express.Router();
 const uuidv4 = require("uuid").v4;
 
+// The dummy data from the instructions, unchanged
 let games = [
   {
     id: "adowb1b3bb",
     game: "League of Legends",
-    description: "League of Legends is a team-based game with over 140 champions to make epic plays with."
+    description: "League of Legends is a team-based game with over 140 champions to make epic plays with.",
   },
   {
     id: "kd7b9ks2nda",
     game: "PlayerUnknown's Battlegrounds",
-    description: "PLAYERUNKNOWN'S BATTLEGROUNDS is a last-man-standing shooter being developed with community feedback."
-  }
+    description: "PLAYERUNKNOWN'S BATTLEGROUNDS is a last-man-standing shooter being developed with community feedback.",
+  },
 ];
 
+// Blank means missing, not text, or only spaces
+function isBlank(value) {
+  return typeof value !== "string" || value.trim() === "";
+}
+
+const findById = (id) => games.find((game) => game.id === id);
+
 router.get("/get-all-games", function (req, res) {
-  res.json({games});
+  res.json({ games });
 });
 
 router.get("/get-game-by-id/:id", function (req, res) {
-  const id = req.params.id;
-  let foundGame;
-  games.forEach(function (game) {
-    if (game.id === id) {
-      foundGame = game;
-    }
-  });
+  const foundGame = findById(req.params.id);
   if (!foundGame) {
-    res.status(404).json({ message: "The game with the id does not exist, please check id" });
-  } else {
-    res.json({ payload: foundGame });
+    return res.status(404).json({ message: "The game with the id does not exist, please check id" });
   }
+  res.json({ payload: foundGame });
 });
 
-router.get("/get-todos-by-done/:boolean", function (req, res) {
-  const boolean = req.params.boolean;
-  let newDoneArray = [];
-  todos.forEach(function (element) {
-    if (element.done === boolean) {
-      newDoneArray.push(element);
-    }
-  });
-  res.json(newDoneArray);
-});
-
-// extra credit!!!!
+// Extra credit. A name with spaces is sent encoded in the address
+// (League%20of%20Legends), and Express decodes req.params, so it matches.
 router.get("/get-game-by-name/:name", function (req, res) {
-  console.log(req.params.name)
-  let foundGame;
-  let name = req.params.name;
-  games.forEach(function (item) {
-    if (item.game === name) {
-      foundGame = item;
-      console.log('working')
-    }
-  });
+  const foundGame = games.find((game) => game.game === req.params.name);
   if (!foundGame) {
-    res.json({ message: "The game does not exist, please check name" });
-  } else {
-    res.json({ foundGame });
+    return res.status(404).json({ message: "The game does not exist, please check name" });
   }
+  res.json({ foundGame });
 });
 
 router.post("/create-new-game", function (req, res) {
-  let newGame = {
-    id: uuidv4(),
-    game: req.body.game,
-    description:req.body.description
-  };
-  if(newGame.game === '' || newGame.description === ''|| newGame.game === undefined || newGame.description === undefined){
-    res.json({ message: "cannot leave text area blank"});
+  const { game, description } = req.body;
+  if (isBlank(game) || isBlank(description)) {
+    // return: stop here, so the blank game isn't added anyway
+    return res.status(400).json({ message: "cannot leave text area blank" });
   }
-  let isTrue = true;
-  games.forEach((game)=>{ 
-    if (newGame.game === game.game){
-      res.json({ message: "Game already exists, cannot add game"});
-      isTrue = false;
-    }
-  });
-  if(isTrue){
-    games.push(newGame);
-    res.json({ games });
-   }
+  // some() stops at the first match, so only one response is ever sent
+  if (games.some((item) => item.game === game)) {
+    return res.json({ message: "Game already exists, cannot add game" });
+  }
+  games.push({ id: uuidv4(), game, description });
+  res.json({ games });
 });
 
+// Change the game and/or description of the game with this id (never the id)
 router.put("/update-game/:id", function (req, res) {
-  let canUpdate = false;
-  let foundGame;
-
-  games.forEach(function (game) {
-    if (game.id === req.params.id) {
-      canUpdate = true;
-      foundGame = game;
-    }
-  });
-
-  if(!canUpdate){
-    res.json({ message: "game not found, cannot update"});
+  const foundGame = findById(req.params.id);
+  if (!foundGame) {
+    // return: stop here, there's no game to change
+    return res.status(404).json({ message: "game not found, cannot update" });
   }
-  if (req.body.game !== undefined && req.body.game !== "" ) {
-    foundGame.game = req.body.game;
-  } 
-  if (req.body.description !== undefined && req.body.description !== ""){
-    foundGame.description = req.body.description;
+  // Only non-blank values are used, so a field can't be emptied
+  const newName = isBlank(req.body.game) ? undefined : req.body.game;
+  const newDescription = isBlank(req.body.description) ? undefined : req.body.description;
+  if (newName === undefined && newDescription === undefined) {
+    return res.status(400).json({ message: "Send a game and/or a description to update" });
+  }
+  // Same rule as creating a game: no two games with the same name
+  if (newName !== undefined && games.some((game) => game !== foundGame && game.game === newName)) {
+    return res.json({ message: "Game already exists, cannot update" });
+  }
+  if (newName !== undefined) {
+    foundGame.game = newName;
+  }
+  if (newDescription !== undefined) {
+    foundGame.description = newDescription;
   }
   res.json({ games });
 });
 
 router.delete("/delete-game/:id", function (req, res) {
-  let isFound = games.findIndex((game) => game.id === req.params.id);
-  if (isFound === -1) {
-    res.json({ message: "game not found, cannot delete" });
-  } else {
-    games.splice(isFound, 1);
-    res.json({ games });
+  const index = games.findIndex((game) => game.id === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ message: "game not found, cannot delete" });
   }
+  games.splice(index, 1);
+  res.json({ games });
 });
 
 module.exports = router;
